@@ -2,6 +2,12 @@ name: Tests
 on:
   pull_request:
   workflow_dispatch:
+# Ein neuer Push auf den PR bricht den Lauf auf dem alten Kopf ab; ein Lauf ohne PR (Zeitplan, Hand,
+# push auf main) bekommt mit run_id eine eigene Gruppe und bricht nie ab (speakz-bin#1835).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:
